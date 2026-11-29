@@ -1,0 +1,36 @@
+{
+  "project": "Sample Building",
+  "app": {
+    "title": "Shopdrawing MCP",
+    "tool_prefix": "auto"
+  },
+  "codes": {
+    "prefix": "PRJ-SD-EL",
+    "source_code_re": "^P(?P<tower>\\d)\\.BLD1\\.EL(?P<el>\\d)-(?P<group>\\d{2})-(?P<seq>\\d{3})$",
+    "expect_tower": "1",
+    "expect_el": "1"
+  },
+  "source": {
+    "layer": "E-TEXT",
+    "drop_groups": ["30"]
+  },
+  "sheets": {
+    "value_cells": {
+      "code": {"at": [394.3, 10.2], "height": 1.2, "layer": "TITLE-CODE"},
+      "scale": {"at": [388.0, 8.6], "height": 1.2, "layer": "TITLE-SCALE"},
+      "title_en": {"at": [367.9, 24.8], "height": 1.4, "layer": "TITLE-EN"},
+      "title_vi": {"at": [368.0, 30.0], "height": 1.4, "layer": "TITLE-LOCAL"},
+      "revision": {"at": [368.9, 12.6], "height": 1.4, "layer": "TITLE-REV"}
+    }
+  },
+  "plot": {
+    "style": "PROJECT_SCREENED.ctb"
+  },
+  "materials": {
+    "rules": {
+      "conduit": {"layer_re": "^E-CD-(?P<dia>\\d+)\\((?P<cores>\\d+)C\\)", "unit": "m"},
+      "wire": {"layer_re": "^E-WIRE\\d*$", "unit": "m"},
+      "device": {"layer_re": "^E-SYM$|^E-SOCKET$|^E-PANEL$", "unit": "pcs"}
+    }
+  }
+}

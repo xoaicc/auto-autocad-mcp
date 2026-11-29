@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Build & test outputs
+build/
+dist/*.whl
+dist/*.tar.gz
+.live_out/
+*.bak
+*.ds$
