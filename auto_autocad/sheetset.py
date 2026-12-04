@@ -581,13 +581,16 @@ async def _restore_sysvars(backend, previous: dict) -> dict:
 async def publish_set(backend, *, dsd_path: str, pdf_path: str, settle_s: float = 120.0) -> dict:
     """Run ``-PUBLISH`` on `dsd_path` and report the PDF it wrote.
 
-    ``PUBLISHCOLLATE=1`` makes the set one multi-page file and
+    ``PUBLISHCOLLATE=1`` makes the set one multi-page file,
     ``BACKGROUNDPLOT=0`` makes the command finish before this returns, so the
-    PDF is read back from disk rather than assumed. Both are set first and both
-    are put back to the seat's own values afterwards -- a publish job must not
-    leave the owner's seat configured for it. ``restored`` reports what went
-    back; a seat that refuses the restore keeps its value, and that is named
-    there rather than hidden.
+    PDF is read back from disk rather than assumed, and ``FILEDIA=0`` keeps
+    ``-PUBLISH`` from raising its *Select List of Sheets* file picker -- the box
+    that stalled a real job, because the DSD path is already in the command and
+    nobody is there to browse for it. All three are set first and all three are
+    put back to the seat's own values afterwards -- a publish job must not leave
+    the owner's seat configured for it. ``restored`` reports what went back; a
+    seat that refuses the restore keeps its value, and that is named there
+    rather than hidden.
 
     The list is handed over through LISP -- ``(command "_.-PUBLISH" ...)`` -- not
     typed at the command's own prompt: a path with a space (the project folder
@@ -614,7 +617,7 @@ async def publish_set(backend, *, dsd_path: str, pdf_path: str, settle_s: float 
 
     sysvars: dict = {}
     previous: dict = {}
-    for name, value in (("PUBLISHCOLLATE", 1), ("BACKGROUNDPLOT", 0)):
+    for name, value in (("PUBLISHCOLLATE", 1), ("BACKGROUNDPLOT", 0), ("FILEDIA", 0)):
         try:
             previous[name] = await backend.system_get_variable(name)
         except Exception as exc:  # nothing to put back; the set still goes on

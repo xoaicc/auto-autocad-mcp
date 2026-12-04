@@ -396,12 +396,14 @@ def test_publish_set_forces_collate_and_a_foreground_plot(tmp_path):
     run(publish_set(backend, dsd_path=str(tmp_path / "set.dsd"), pdf_path=str(pdf)))
     assert ("PUBLISHCOLLATE", 1) in backend.setvars
     assert ("BACKGROUNDPLOT", 0) in backend.setvars
+    # FILEDIA=0 keeps -PUBLISH from raising its "Select List of Sheets" picker.
+    assert ("FILEDIA", 0) in backend.setvars
 
 
 def test_publish_set_puts_the_seats_own_setvars_back(tmp_path):
     """A publish job must not leave the seat configured for it."""
     pdf = tmp_path / "set.pdf"
-    own = {"PUBLISHCOLLATE": 0, "BACKGROUNDPLOT": 2}
+    own = {"PUBLISHCOLLATE": 0, "BACKGROUNDPLOT": 2, "FILEDIA": 1}
 
     async def get(name):
         return own[name]
@@ -412,10 +414,12 @@ def test_publish_set_puts_the_seats_own_setvars_back(tmp_path):
     assert backend.setvars == [
         ("PUBLISHCOLLATE", 1),
         ("BACKGROUNDPLOT", 0),
+        ("FILEDIA", 0),
         ("PUBLISHCOLLATE", 0),
         ("BACKGROUNDPLOT", 2),
+        ("FILEDIA", 1),
     ]
-    assert result["restored"] == {"PUBLISHCOLLATE": 0, "BACKGROUNDPLOT": 2}
+    assert result["restored"] == {"PUBLISHCOLLATE": 0, "BACKGROUNDPLOT": 2, "FILEDIA": 1}
 
 
 def test_setvars_go_back_even_when_the_publish_call_is_rejected(tmp_path):
@@ -428,7 +432,9 @@ def test_setvars_go_back_even_when_the_publish_call_is_rejected(tmp_path):
         )
     )
     assert result["ok"] is False
-    assert backend.setvars[-2:] == [("PUBLISHCOLLATE", 1), ("BACKGROUNDPLOT", 1)]
+    assert backend.setvars[-3:] == [
+        ("PUBLISHCOLLATE", 1), ("BACKGROUNDPLOT", 1), ("FILEDIA", 1),
+    ]
 
 
 def test_a_refused_restore_is_reported_not_hidden(tmp_path):
@@ -438,7 +444,7 @@ def test_a_refused_restore_is_reported_not_hidden(tmp_path):
 
     async def setvar(name, value):
         calls["n"] += 1
-        if calls["n"] > 2:  # the two job sets go through, the restores do not
+        if calls["n"] > 3:  # the three job sets go through, the restores do not
             raise RuntimeError("seat is busy")
         backend.setvars.append((name, value))
         return {"ok": True}
@@ -448,6 +454,7 @@ def test_a_refused_restore_is_reported_not_hidden(tmp_path):
     assert result["ok"] is True
     assert result["restored"]["PUBLISHCOLLATE"] == {"error": "seat is busy"}
     assert result["restored"]["BACKGROUNDPLOT"] == {"error": "seat is busy"}
+    assert result["restored"]["FILEDIA"] == {"error": "seat is busy"}
 
 
 def test_publish_set_hands_the_list_to_publish_through_lisp(tmp_path):
