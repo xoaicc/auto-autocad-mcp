@@ -94,6 +94,19 @@ During publish jobs, the modal `"Sheet Set Manager - DST File Not Found"` dialog
 `auto_autocad/dialogs.py::KNOWN_DIALOGS` defines the exact whitelist of dialogs that may be
 dismissed automatically; unknown dialogs are never clicked.
 
+A folder scan reads every drawing it finds, and those drawings stay open in the seat: closing
+them again from the server's COM session crashed AutoCAD 2027 in testing (heap corruption in
+`acad.exe`; the evidence is in `auto_autocad/seat_drain.py`'s docstring). Drain them one drawing
+per process instead — a plan first, then the same command with `--yes`:
+
+```powershell
+python -m auto_autocad.seat_drain --under "P:\AI Research\AutoCAD AI\INPUT"
+python -m auto_autocad.seat_drain --under "P:\AI Research\AutoCAD AI\INPUT" --yes
+```
+
+A drawing with unsaved changes is reported and left open; `--discard` drops those edits on
+purpose. Without `--under`, the command only lists what the seat holds.
+
 ## 4. Project profile
 
 Every project-specific setting comes from one JSON file; omitted keys fall back to neutral

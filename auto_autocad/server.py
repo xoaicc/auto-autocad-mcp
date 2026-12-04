@@ -499,6 +499,10 @@ async def sheet_discover(
     *relative to* ``root`` (``"01. Shopdrawing/*.dwg"``); an excluded drawing is
     named in ``skipped``, and one that will not open in ``issues``. Rows are
     sorted by drawing then layout, so two calls on one tree agree.
+
+    The drawings the scan opened stay open: closing them from this session took
+    AutoCAD 2027 down in testing (``auto_autocad.seat_drain``). Drain the seat
+    afterwards with ``python -m auto_autocad.seat_drain --under <root>``.
     """
     await ctx.info(f"Discovering sheets under {root}")
     return await discover_sheets(

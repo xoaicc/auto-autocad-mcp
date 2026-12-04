@@ -18,6 +18,11 @@ Discovery opens every drawing it reads, because a layout list comes from the
 drawing and not from its name. That makes a whole-tree scan find xref drawings
 too -- they carry layouts as well -- which is why ``include`` / ``exclude`` exist:
 the set is a *chosen* subset, and a caller names it by folder or by file.
+
+Those drawings stay open: closing them from the server's COM session took
+``acad.exe`` down in testing (see :mod:`auto_autocad.seat_drain`), so the scan
+leaves them and the operator drains the seat one drawing per process --
+``python -m auto_autocad.seat_drain --under <root>``.
 """
 
 from __future__ import annotations
