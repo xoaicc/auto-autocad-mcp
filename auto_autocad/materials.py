@@ -15,12 +15,12 @@ without AutoCAD.
 
 from __future__ import annotations
 
-import asyncio
 import re
 import tempfile
 from collections import Counter
 from pathlib import Path
 
+from .drawing_io import read_drawing
 from .takeoff import LENGTH_UNITS
 
 __all__ = [
@@ -410,16 +410,6 @@ def symbol_png(block_name: str, document, *, out_dir: str | None = None) -> str 
         return None
 
 
-def _odafc_available() -> bool:
-    """Is the ODA File Converter on this machine right now? (the core's probe.)"""
-    try:
-        from ezdxf.addons import odafc
-
-        return bool(odafc.is_installed())
-    except Exception:  # noqa: BLE001 - an import failure is simply "not installed"
-        return False
-
-
 def _stats(items: list[dict], issues: list[dict], images: int) -> dict:
     counted = Counter(item["kind"] for item in items)
     return {
@@ -463,14 +453,7 @@ async def read_material_takeoff(
 
     if unit not in length_units:
         raise ValueError(f"unit must be one of {', '.join(length_units)}; got {unit!r}")
-    import ezdxf
-
-    from backends import dwg_read
-
-    def _convert():
-        return dwg_read.read_dwg(str(path), odafc=_odafc_available(), read=ezdxf.readfile)
-
-    document, report = await asyncio.to_thread(_convert)
+    document, report = await read_drawing(path)
 
     base = rules_from_profile(profile) if profile is not None else DEFAULT_RULES
     if isinstance(rules, dict):

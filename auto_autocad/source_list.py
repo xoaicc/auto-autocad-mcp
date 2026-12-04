@@ -47,11 +47,11 @@ are the core's -- the input drawing is never written to. The pure functions
 
 from __future__ import annotations
 
-import asyncio
 import re
 from collections import Counter
 
 from .catalog import PREFIX, as_dicts, from_dicts, headings, to_rows
+from .drawing_io import read_drawing
 from .profile import DEFAULT_PROFILE, SOURCE_KINDS, Profile, active
 
 __all__ = [
@@ -528,16 +528,6 @@ def _document_items(document) -> list[dict]:
     return items
 
 
-def _odafc_available() -> bool:
-    """Is the ODA File Converter on this machine right now? (the core's probe.)"""
-    try:
-        from ezdxf.addons import odafc
-
-        return bool(odafc.is_installed())
-    except Exception:  # noqa: BLE001 - an import failure is simply "not installed"
-        return False
-
-
 def _stats(rows: list[dict], issues: list[dict]) -> dict:
     """The headline counts of a run, for the tool result."""
     counted = Counter(issue.get("type") for issue in issues)
@@ -615,14 +605,7 @@ async def read_source_list(
         rows, cluster_issues = read["rows"], read["issues"]
         route, seconds = read["route"], None
     else:
-        import ezdxf
-
-        from backends import dwg_read
-
-        def _convert():
-            return dwg_read.read_dwg(str(path), odafc=_odafc_available(), read=ezdxf.readfile)
-
-        document, report = await asyncio.to_thread(_convert)
+        document, report = await read_drawing(path)
 
         layer = str(layer or "").strip() or source["layer"]
         rows, cluster_issues = cluster_rows(
