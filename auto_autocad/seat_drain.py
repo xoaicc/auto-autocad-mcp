@@ -130,25 +130,56 @@ def main(argv: list[str] | None = None) -> int:
     closed = 0
     # Each round re-reads the seat, so indexes are never reused after a close.
     for _ in range(len(chosen["close"]) + 2):
-        documents = _probe()
+        try:
+            documents = _probe()
+        except SystemExit as exc:  # a seat that stopped answering ends the run
+            print(f"stopped: {exc}")
+            break
         remaining = plan(documents, under=args.under, close_all=args.all, allow_dirty=args.discard)
         if not remaining["close"]:
             break
         row = remaining["close"][-1]
-        result = _close(int(row["index"]), args.discard)
+        try:
+            result = _close(int(row["index"]), args.discard)
+        except SystemExit as exc:
+            print(f"stopped at {row['name']}: {exc}")
+            break
         if not result.get("ok"):
             print(f"refused {row['name']}: {result.get('error')}")
             break
         closed += 1
         print(f"closed  {row['name']}")
-    print(f"closed {closed} drawing(s); {len(_probe())} still open")
+    try:
+        left = len(_probe())
+    except SystemExit as exc:
+        print(f"closed {closed} drawing(s); the seat stopped answering: {exc}")
+        return 0
+    print(f"closed {closed} drawing(s); {left} still open")
     return 0
 
 
 def _acad():
+    """The running seat, with its documents readable.
+
+    Asking for the application right after a close can hand back a proxy that
+    answers nothing (``AutoCAD.Application.Documents`` AttributeError, measured
+    2026-12-04 while a publish was still settling), so the contact is retried a
+    few times before the drain gives up on that drawing.
+    """
+    import time
+
     import win32com.client  # local: only the COM contacts need pywin32
 
-    return win32com.client.GetActiveObject("AutoCAD.Application")
+    last: Exception | None = None
+    for _ in range(5):
+        try:
+            app = win32com.client.GetActiveObject("AutoCAD.Application")
+            int(app.Documents.Count)  # the proxy is only useful once this answers
+            return app
+        except Exception as exc:  # noqa: BLE001 - a busy seat is not a failure yet
+            last = exc
+            time.sleep(1.0)
+    raise SystemExit(f"could not reach the AutoCAD seat: {last}")
 
 
 def _probe_com() -> list[dict]:
