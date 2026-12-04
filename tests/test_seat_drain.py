@@ -91,6 +91,14 @@ def test_a_dirty_drawing_stops_the_drain_and_stays_open(monkeypatch, tmp_path):
     assert [r["name"] for r in seat.rows] == ["dirty.dwg"]
 
 
+def test_discard_closes_a_dirty_drawing_on_purpose(monkeypatch, tmp_path):
+    seat = FakeSeat([row("dirty.dwg", str(tmp_path), saved=False)])
+    monkeypatch.setattr(seat_drain.subprocess, "run", seat)
+
+    assert seat_drain.main(["--under", str(tmp_path), "--yes", "--discard"]) == 0
+    assert seat.closed == ["dirty.dwg"]
+
+
 def test_without_yes_it_only_prints_the_plan(monkeypatch, tmp_path, capsys):
     seat = FakeSeat([row("a.dwg", str(tmp_path))])
     monkeypatch.setattr(seat_drain.subprocess, "run", seat)

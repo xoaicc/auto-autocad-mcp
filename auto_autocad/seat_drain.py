@@ -34,13 +34,20 @@ __all__ = ["main", "plan"]
 _CALL_TIMEOUT = 120
 
 
-def plan(documents: list[dict], *, under: str | None = None, close_all: bool = False) -> dict:
+def plan(
+    documents: list[dict],
+    *,
+    under: str | None = None,
+    close_all: bool = False,
+    allow_dirty: bool = False,
+) -> dict:
     """Split the seat's documents into what to close and what to leave.
 
     ``documents`` are the rows from ``--probe`` (``index``, ``name``,
     ``full_name``, ``saved``). A row is closable when the caller asked for it
     (``close_all`` or a path under ``under``) and it is not dirty; a dirty row is
-    refused by name rather than closed.
+    refused by name rather than closed, unless ``allow_dirty`` says the caller
+    means to drop those edits.
     """
     target: list[dict] = []
     keep: list[dict] = []
@@ -53,7 +60,7 @@ def plan(documents: list[dict], *, under: str | None = None, close_all: bool = F
         )
         if not wanted:
             keep.append(row)
-        elif not row.get("saved", True):
+        elif not row.get("saved", True) and not allow_dirty:
             refused.append(row)
         else:
             target.append(row)
@@ -106,7 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     if not documents:
         print("the seat holds no drawings")
         return 0
-    chosen = plan(documents, under=args.under, close_all=args.all)
+    chosen = plan(documents, under=args.under, close_all=args.all, allow_dirty=args.discard)
     for row in chosen["keep"]:
         print(f"keep    {row['index']}  {row['name']}")
     for row in chosen["refused"]:
@@ -124,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     # Each round re-reads the seat, so indexes are never reused after a close.
     for _ in range(len(chosen["close"]) + 2):
         documents = _probe()
-        remaining = plan(documents, under=args.under, close_all=args.all)
+        remaining = plan(documents, under=args.under, close_all=args.all, allow_dirty=args.discard)
         if not remaining["close"]:
             break
         row = remaining["close"][-1]
