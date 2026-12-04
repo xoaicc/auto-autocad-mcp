@@ -22,6 +22,8 @@ than a code change.
 | Pipeline Agent Skill & PDF verifier | `skills/auto-autocad-pipeline/` |
 | Worked sample profile | `examples/sample.profile.json` |
 | Offline test suite & live harness | `tests/` and `tests/live/` |
+| What changed in each version | [`CHANGELOG.md`](CHANGELOG.md) |
+| Seat and environment runbook (read before touching a live seat) | [`MIGRATIONS.md`](MIGRATIONS.md) |
 
 ## Requirements
 

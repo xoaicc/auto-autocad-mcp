@@ -19,6 +19,10 @@ Run one stage at a time and verify the artifact on disk before moving to the nex
 
 ## Environment
 
+Read [`../../MIGRATIONS.md`](../../MIGRATIONS.md) before changing anything on a live seat: it
+carries the failures that a GitHub issue cannot (a seat that stopped answering, a publish that
+timed out, drawings a scan left open, sysvars a crash left changed).
+
 - **OS / CAD**: Windows with full AutoCAD running (live COM backend) for sheet-set publishing and interactive seat operations; `ezdxf` handles headless DXF operations on any platform.
 - **Python**: 3.11+ environment with `auto-autocad-mcp` installed (and `pypdf` for PDF verification).
 - **COM Timeout**: Shopdrawings open much slower than the 20s default. Raise the call budget before driving large sets:

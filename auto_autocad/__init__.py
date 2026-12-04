@@ -36,6 +36,6 @@ exactly like the core's own tools. Paths are validated by the core's
 ``security.validate_path`` against ``ALLOWED_PATHS``.
 """
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = ["__version__"]

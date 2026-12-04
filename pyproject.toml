@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "auto-autocad-mcp"
-version = "0.4.0"
+version = "0.5.0"
 description = "Electrical shopdrawing workflow MCP for AutoCAD: seat health, xref repair, plot preflight, Drawing List + base-list re-mint, title-block / project-frame sheets, shopdrawing set published to one PDF, layer and material takeoff, and tables or the bound drawing written as DWG/DXF. Per-project constants come from an auto-autocad.profile.json, so a new project is a config change, not a code change."
 requires-python = ">=3.11"
 license = { text = "MIT" }
