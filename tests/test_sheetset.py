@@ -398,6 +398,58 @@ def test_publish_set_forces_collate_and_a_foreground_plot(tmp_path):
     assert ("BACKGROUNDPLOT", 0) in backend.setvars
 
 
+def test_publish_set_puts_the_seats_own_setvars_back(tmp_path):
+    """A publish job must not leave the seat configured for it."""
+    pdf = tmp_path / "set.pdf"
+    own = {"PUBLISHCOLLATE": 0, "BACKGROUNDPLOT": 2}
+
+    async def get(name):
+        return own[name]
+
+    backend = FakeBackend(run_lisp=lambda _e: touch(pdf, b"%PDF-1.4\n"))
+    backend.system_get_variable = get
+    result = run(publish_set(backend, dsd_path=str(tmp_path / "set.dsd"), pdf_path=str(pdf)))
+    assert backend.setvars == [
+        ("PUBLISHCOLLATE", 1),
+        ("BACKGROUNDPLOT", 0),
+        ("PUBLISHCOLLATE", 0),
+        ("BACKGROUNDPLOT", 2),
+    ]
+    assert result["restored"] == {"PUBLISHCOLLATE": 0, "BACKGROUNDPLOT": 2}
+
+
+def test_setvars_go_back_even_when_the_publish_call_is_rejected(tmp_path):
+    backend = FakeBackend()
+    backend.run_lisp = lambda _e: (_ for _ in ()).throw(RuntimeError("rejected"))
+    result = run(
+        publish_set(
+            backend, dsd_path=str(tmp_path / "set.dsd"),
+            pdf_path=str(tmp_path / "set.pdf"), settle_s=0.05,
+        )
+    )
+    assert result["ok"] is False
+    assert backend.setvars[-2:] == [("PUBLISHCOLLATE", 1), ("BACKGROUNDPLOT", 1)]
+
+
+def test_a_refused_restore_is_reported_not_hidden(tmp_path):
+    pdf = tmp_path / "set.pdf"
+    backend = FakeBackend(run_lisp=lambda _e: touch(pdf, b"%PDF-1.4\n"))
+    calls = {"n": 0}
+
+    async def setvar(name, value):
+        calls["n"] += 1
+        if calls["n"] > 2:  # the two job sets go through, the restores do not
+            raise RuntimeError("seat is busy")
+        backend.setvars.append((name, value))
+        return {"ok": True}
+
+    backend.system_set_variable = setvar
+    result = run(publish_set(backend, dsd_path=str(tmp_path / "set.dsd"), pdf_path=str(pdf)))
+    assert result["ok"] is True
+    assert result["restored"]["PUBLISHCOLLATE"] == {"error": "seat is busy"}
+    assert result["restored"]["BACKGROUNDPLOT"] == {"error": "seat is busy"}
+
+
 def test_publish_set_hands_the_list_to_publish_through_lisp(tmp_path):
     pdf = tmp_path / "set.pdf"
     dsd = tmp_path / "my set" / "set.dsd"

@@ -29,6 +29,7 @@ string argument passes through as one token.
 from __future__ import annotations
 
 import asyncio
+import logging
 import re
 import time
 from pathlib import Path
@@ -36,6 +37,8 @@ from pathlib import Path
 from .discover import ensure_open
 from .profile import DEFAULT_PROFILE
 from .xrefs import plot_field_unset
+
+log = logging.getLogger("auto_autocad.sheetset")
 
 __all__ = [
     "DSD_KINDS",
@@ -553,12 +556,38 @@ async def plot_style_gaps(backend, rows, *, allow_missing_styles: bool = False) 
     }
 
 
+async def _restore_sysvars(backend, previous: dict) -> dict:
+    """Put the seat's own setvars back, best effort; a failure is reported.
+
+    Runs after the plot settled. A setvar sent while the seat is still plotting
+    is refused, and by then the PDF is already out, so nothing is lost by
+    waiting. ``None`` means the value could not be read before the job, so there
+    is nothing to put back.
+    """
+    restored: dict = {}
+    for name, value in previous.items():
+        if value is None:
+            restored[name] = None
+            continue
+        try:
+            await backend.system_set_variable(name, value)
+            restored[name] = value
+        except Exception as exc:
+            log.warning("could not restore %s to %r: %s", name, value, exc)
+            restored[name] = {"error": str(exc)[:200]}
+    return restored
+
+
 async def publish_set(backend, *, dsd_path: str, pdf_path: str, settle_s: float = 120.0) -> dict:
     """Run ``-PUBLISH`` on `dsd_path` and report the PDF it wrote.
 
     ``PUBLISHCOLLATE=1`` makes the set one multi-page file and
     ``BACKGROUNDPLOT=0`` makes the command finish before this returns, so the
-    PDF is read back from disk rather than assumed. Both are set first.
+    PDF is read back from disk rather than assumed. Both are set first and both
+    are put back to the seat's own values afterwards -- a publish job must not
+    leave the owner's seat configured for it. ``restored`` reports what went
+    back; a seat that refuses the restore keeps its value, and that is named
+    there rather than hidden.
 
     The list is handed over through LISP -- ``(command "_.-PUBLISH" ...)`` -- not
     typed at the command's own prompt: a path with a space (the project folder
@@ -584,7 +613,13 @@ async def publish_set(backend, *, dsd_path: str, pdf_path: str, settle_s: float 
     before = _stamp(pdf)
 
     sysvars: dict = {}
+    previous: dict = {}
     for name, value in (("PUBLISHCOLLATE", 1), ("BACKGROUNDPLOT", 0)):
+        try:
+            previous[name] = await backend.system_get_variable(name)
+        except Exception as exc:  # nothing to put back; the set still goes on
+            previous[name] = None
+            log.debug("could not read %s to restore it: %s", name, exc)
         try:
             sysvars[name] = await backend.system_set_variable(name, value)
         except Exception as exc:  # a setvar the seat refuses is reported, not fatal
@@ -600,11 +635,13 @@ async def publish_set(backend, *, dsd_path: str, pdf_path: str, settle_s: float 
 
     state, stamp = await _settle(pdf, before, timeout=settle_s)
     written = state == "written"
+    restored = await _restore_sysvars(backend, previous)
     return {
         "ok": written,
         "state": state,
         "expression": expression,
         "sysvars": sysvars,
+        "restored": restored,
         "publish": run,
         "pdf": str(pdf) if stamp is not None else None,
         "bytes": stamp[1] if stamp is not None else 0,
