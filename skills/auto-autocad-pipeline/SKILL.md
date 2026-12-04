@@ -29,7 +29,7 @@ $env:COM_CALL_TIMEOUT = "300"
 ```
 
 - **Expected modal dialogs**: During publish, AutoCAD may show `"Sheet Set Manager - DST File Not Found"`. Only dialogs listed in `auto_autocad/dialogs.py::KNOWN_DIALOGS` may be dismissed automatically; never auto-dismiss an unknown dialog.
-- **Headless DWG note**: Headless `.dwg` reads/writes use the **ODA File Converter** on stock `autocad-mcp-pro>=1.8.0,<1.9`. If ODA is not installed, export as `dxf` or run on a live AutoCAD COM seat (headless `accoreconsole` DWG support requires the upstream fork/PR).
+- **Headless DWG note**: In released `autocad-mcp-pro>=1.8.0,<1.9`, headless `.dwg` **reads** use the **ODA File Converter** or AutoCAD's `accoreconsole.exe`, while headless `.dwg` **writes** use the **ODA File Converter** only. Headless `.dwg` writing via `accoreconsole.exe` is not included in released `autocad-mcp-pro` 1.8.0 and currently has no public release; without ODA File Converter, export as `dxf` or run on a live AutoCAD COM seat.
 
 ## Stage 1 — Drawing List
 

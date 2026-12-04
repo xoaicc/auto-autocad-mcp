@@ -32,30 +32,31 @@ than a code change.
   `pywin32` COM support).
 
 > [!NOTE]
-> **Headless `.dwg` read/write support:** Stock `autocad-mcp-pro` v1.8.0 on PyPI supports
-> headless `.dxf` via `ezdxf` and headless `.dwg` conversion via the **ODA File Converter**.
-> Headless `.dwg` export/read via AutoCAD's `accoreconsole.exe` requires the upstream fork/PR
-> patch on top of `autocad-mcp-pro` v1.8.0; when running against stock PyPI `v1.8.0` without
+> **Headless `.dwg` read/write support:** Stock `autocad-mcp-pro` 1.8.0 from PyPI supports
+> headless `.dxf` via `ezdxf`, headless `.dwg` **reads** via the **ODA File Converter** or
+> AutoCAD's `accoreconsole.exe` (`ACCORECONSOLE_PATH`), and headless `.dwg` **writes** via
+> the **ODA File Converter** only. Headless `.dwg` writing via `accoreconsole.exe` is not
+> included in released `autocad-mcp-pro` 1.8.0 and currently has no public release; without
 > ODA File Converter, use `fmt="dxf"` or export on a live Windows AutoCAD COM seat.
 
 ## 1. Install
 
-Run directly with `uvx` (once published), or install from this repository:
+Run directly from GitHub with `uvx`, or build/install from a local checkout:
 
 ```powershell
-# From PyPI
-uvx --from auto-autocad-mcp auto-autocad-mcp
+# Run straight from GitHub (includes [full] for XLSX and COM)
+uvx --from "git+https://github.com/xoaicc/auto-autocad-mcp[full]" auto-autocad-mcp
 
-# Build and install local wheel
+# Or build and install a local wheel
 uv build
-uv tool install dist\auto_autocad_mcp-0.4.0-py3-none-any.whl
+uv tool install "dist\auto_autocad_mcp-0.4.0-py3-none-any.whl[full]"
 ```
 
-For local development:
+For local development (including the `dev` extra for `pytest`):
 
 ```powershell
 pip install "autocad-mcp-pro[full]>=1.8.0,<1.9"
-pip install -e .
+pip install -e ".[full,dev]"
 ```
 
 ## 2. Register the MCP server
@@ -79,7 +80,7 @@ Add to your MCP client config (Claude Code, Antigravity, Trae, Cursor, etc.):
 ```
 
 If running via `uvx` without installing locally, set `"command": "uvx"` and
-`"args": ["--from", "auto-autocad-mcp", "auto-autocad-mcp"]`.
+`"args": ["--from", "git+https://github.com/xoaicc/auto-autocad-mcp[full]", "auto-autocad-mcp"]`.
 `AUTO_AUTOCAD_PROFILE` is optional; if omitted, the built-in neutral profile (`auto_*` tools)
 is used.
 
@@ -146,6 +147,9 @@ Check that the page count matches the sheet count, `TOTAL NON-GREY OPS: 0`, book
 matches the drawing list, and no `.bak` / `.ds$` / staging leftovers remain in the pack.
 
 ## Tests
+
+Install the `dev` extra first if you have not already (`pip install -e ".[dev]"` or
+`pip install -e ".[full,dev]"`), then run:
 
 ```powershell
 pytest tests -q

@@ -9,11 +9,9 @@ description = "Electrical shopdrawing workflow MCP for AutoCAD: seat health, xre
 requires-python = ">=3.11"
 license = { text = "MIT" }
 dependencies = [
-    # The forked core, reused as a library (top-level modules: backends,
-    # engineering, config, security). Install the local fork first:
-    #   pip install -e "..\autocad-mcp-pro[full]"
-    # Pinned to the tested minor: the modules borrowed here are the core's
-    # internals, not a published API.
+    # Core library (top-level modules: backends, engineering, config, security)
+    # installed from PyPI. Pinned to the tested minor because the modules
+    # borrowed here are the core's internals, not a published API.
     "autocad-mcp-pro>=1.8.0,<1.9",
     "fastmcp>=3.4.5,<4",
     "pydantic>=2.0,<3",
@@ -23,6 +21,7 @@ dependencies = [
 xlsx = ["openpyxl>=3.1"]
 com = ["pywin32>=306"]
 full = ["openpyxl>=3.1", "pywin32>=306"]
+dev = ["pytest>=8.0"]
 
 [project.scripts]
 auto-autocad-mcp = "auto_autocad.server:main"
