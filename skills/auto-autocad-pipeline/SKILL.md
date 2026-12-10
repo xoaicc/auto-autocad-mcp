@@ -90,3 +90,12 @@ Check and report all four criteria with exact numbers:
 2. `TOTAL NON-GREY OPS: 0` (when publishing with a monochrome/screened CTB).
 3. PDF bookmark order matches the drawing list order.
 4. Delivery folder contains no `.bak`, `.ds$`, or temporary staging leftovers (close AutoCAD before deleting `.ds$` lock files).
+
+## Contributing back from a job
+
+This pipeline grows from real jobs. Read `references/contributing.md` (it travels with this skill) or the full [`../../CONTRIBUTING.md`](../../CONTRIBUTING.md) before you add anything to it.
+
+- **Two triggers.** (a) You noticed a repeat — the same tool sequence, the same manual step outside the tools (a sysvar, a dialog clicked past), the same throw-away script twice, the same project value typed on every call. Finish the job, then ask once, in one line, what to do with it; do not implement it before the answer. (b) The user says to keep it ("save this", "make it reusable", "lưu lại") — capture it in the same turn and say which rung of the ladder it lands on.
+- **The ladder, lowest rung first.** A project *value* → a profile key. A project *procedure* → a recipe at `<project>/docs/recipes/<name>.md`. A *capability* the tools cannot express → a module in `auto_autocad/` plus a tool in `server.py`, with tests. A *seat failure* → a `MIGRATIONS.md` entry. A tool is the last resort.
+- **Write the capture** to `auto-autocad.candidates.md` at the project root (beside the profile), one entry per candidate, using the template in `references/contributing.md`. Never in this public repository, never with client names or credentials.
+- **A candidate ships with** a test against `tests/fakes.py`, live evidence with numbers from a copy of a real drawing, a `CHANGELOG.md` line under *Unreleased*, a `MIGRATIONS.md` line if the seat or an old profile is affected, and a PR — `main` moves only when the owner says so.

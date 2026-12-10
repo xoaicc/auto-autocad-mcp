@@ -24,6 +24,7 @@ than a code change.
 | Offline test suite & live harness | `tests/` and `tests/live/` |
 | What changed in each version | [`CHANGELOG.md`](CHANGELOG.md) |
 | Seat and environment runbook (read before touching a live seat) | [`MIGRATIONS.md`](MIGRATIONS.md) |
+| How to extend it, and how an agent contributes what a job taught it | [`CONTRIBUTING.md`](CONTRIBUTING.md) |
 
 ## Requirements
 
@@ -51,7 +52,7 @@ uvx --from "git+https://github.com/xoaicc/auto-autocad-mcp[full]" auto-autocad-m
 
 # Or build and install a local wheel
 uv build
-uv tool install "dist\auto_autocad_mcp-0.4.0-py3-none-any.whl[full]"
+uv tool install "dist\auto_autocad_mcp-0.5.0-py3-none-any.whl[full]"
 ```
 
 For local development (including the `dev` extra for `pytest`):
@@ -136,7 +137,10 @@ See [`examples/sample.profile.json`](examples/sample.profile.json) for a full te
 
 The five-stage workflow lives in [`skills/auto-autocad-pipeline`](skills/auto-autocad-pipeline/SKILL.md)
 (Agent Skills standard) and includes [`scripts/check_pdf.py`](skills/auto-autocad-pipeline/scripts/check_pdf.py)
-for post-publish verification. Copy `skills/auto-autocad-pipeline` into your client's skills folder:
+for post-publish verification and
+[`references/contributing.md`](skills/auto-autocad-pipeline/references/contributing.md),
+the capture-and-promote rules that travel with the skill. Copy
+`skills/auto-autocad-pipeline` into your client's skills folder:
 
 | Client | Skills directory |
 |---|---|
@@ -160,6 +164,17 @@ python skills/auto-autocad-pipeline/scripts/check_pdf.py "<path-to-published.pdf
 
 Check that the page count matches the sheet count, `TOTAL NON-GREY OPS: 0`, bookmark order
 matches the drawing list, and no `.bak` / `.ds$` / staging leftovers remain in the pack.
+
+## 7. Extending it
+
+The server is meant to grow from the jobs it runs. A new project constant is a profile
+key; a new project procedure is a recipe beside the profile; only a capability the
+existing tools cannot express becomes a new tool. [`CONTRIBUTING.md`](CONTRIBUTING.md)
+carries the whole loop — the two triggers (an agent notices a repeat and asks; or the
+user says "save this"), the `auto-autocad.candidates.md` entry template, the test and
+live-evidence a change must carry, and what never to do (adding a dialog to
+`KNOWN_DIALOGS`, closing drawings in the server's own COM session). The pipeline skill
+points at it, so an agent driving the pipeline reads it without being told.
 
 ## Tests
 

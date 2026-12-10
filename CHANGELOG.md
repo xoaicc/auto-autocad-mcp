@@ -7,7 +7,29 @@ appears or changes behaviour, the patch version when a fix does not.
 
 Problems that are not code — a seat that stopped answering, a publish that timed
 out, drawings a scan left open — are in [`MIGRATIONS.md`](MIGRATIONS.md), which is
-the runbook an agent should read before changing anything on a machine.
+the runbook an agent should read before changing anything on a machine. How a job
+teaches the pipeline something new is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
+## [Unreleased]
+
+### Added
+
+- `CONTRIBUTING.md`: the capture-and-promote loop for an agent driving the pipeline.
+  Two triggers — the agent notices a repeat and asks, or the user says to keep
+  something — and a ladder deciding where the capture belongs: a project value is a
+  profile key, a project procedure is a recipe beside the profile, only a capability
+  the tools cannot express becomes a tool, and a seat failure is a `MIGRATIONS.md`
+  entry. It carries the `auto-autocad.candidates.md` entry template, the evidence a
+  change must bring (a test against `tests/fakes.py`, a live run on a copy, a
+  CHANGELOG line), and the list of things never to do.
+- The pipeline skill has a *Contributing back* section and a portable
+  `references/contributing.md` beside it, so an agent running a job reads the two
+  triggers, the ladder and the entry template without being told; the README points at
+  both.
+
+### Fixed
+
+- The README's local-wheel install line still named the 0.4.0 wheel.
 
 ## [0.5.0] — 2026-12-04
 
