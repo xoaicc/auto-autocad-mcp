@@ -50,6 +50,11 @@ Run directly from GitHub with `uvx`, or build/install from a local checkout:
 # Run straight from GitHub (includes [full] for XLSX and COM)
 uvx --from "git+https://github.com/xoaicc/auto-autocad-mcp[full]" auto-autocad-mcp
 
+# Or from a clone: code, docs and the pipeline skill arrive with git pull
+git clone https://github.com/xoaicc/auto-autocad-mcp
+cd auto-autocad-mcp
+pip install -e ".[full,dev]"
+
 # Or build and install a local wheel
 uv build
 uv tool install "dist\auto_autocad_mcp-0.5.0-py3-none-any.whl[full]"

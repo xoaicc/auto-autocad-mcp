@@ -26,6 +26,9 @@ teaches the pipeline something new is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
   `references/contributing.md` beside it, so an agent running a job reads the two
   triggers, the ladder and the entry template without being told; the README points at
   both.
+- `MIGRATIONS.md` documents running from a clone (pull, restart) and links the skill into
+  the client's skills folder as a junction, so a pull updates the skill too instead of
+  leaving a stale copy.
 
 ### Fixed
 

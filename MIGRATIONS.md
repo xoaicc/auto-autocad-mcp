@@ -29,14 +29,16 @@ The version number is how an installer knows there is something new, so an
 install that only follows `main` may keep a cached copy:
 
 ```powershell
+# a clone: code, docs and the skill all arrive with the pull
+cd "<the clone>"
+git pull
+pip install -e ".[full]"     # only when the dependencies changed
+
 # uvx / pipx (clear the cached build, name the commit when in doubt)
-uvx --refresh --from "git+https://github.com/xoaicc/auto-autocad-mcp@359285c[full]" auto-autocad-mcp
+uvx --refresh --from "git+https://github.com/xoaicc/auto-autocad-mcp@d042437[full]" auto-autocad-mcp
 
 # pip
-pip install -U --force-reinstall "git+https://github.com/xoaicc/auto-autocad-mcp@359285c#egg=auto-autocad-mcp[full]"
-
-# a clone
-git pull
+pip install -U --force-reinstall "git+https://github.com/xoaicc/auto-autocad-mcp@d042437#egg=auto-autocad-mcp[full]"
 ```
 
 Then **restart the MCP server**: the running process keeps the old code.
@@ -44,9 +46,27 @@ Then **restart the MCP server**: the running process keeps the old code.
 Verify the upgrade — `seat_drain` does not exist before 0.5.0:
 
 ```powershell
-python -c "import auto_autocad; print(auto_autocad.__version__)"   # 0.5.0
+python -c "import auto_autocad; print(auto_autocad.__version__)"   # 0.5.0 or newer
 python -m auto_autocad.seat_drain                                   # lists the seat
 ```
+
+### The skill is not code — link it once
+
+The client only reads skills from its own folder (`.agents\skills\`,
+`.trae\skills\`, `.claude\skills\`), so a clone does not put the pipeline skill
+in front of the agent by itself. Point a junction at the clone instead of
+copying: the copy goes stale on the first `git pull`, the junction does not.
+
+```powershell
+New-Item -ItemType Junction -Path "<workspace>\.agents\skills\auto-autocad-pipeline" `
+         -Target "<the clone>\skills\auto-autocad-pipeline"
+# Trae: the same, under <workspace>\.trae\skills\
+```
+
+Check it with `Get-Item <path> | Select-Object LinkType, Target` (must say
+`Junction`), then reopen the client. The skill is current when
+`references\contributing.md` sits next to `SKILL.md` — a copy from before 0.5.0
+does not have it.
 
 ## The publish never finishes
 
