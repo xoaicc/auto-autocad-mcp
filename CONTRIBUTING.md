@@ -6,6 +6,29 @@ written down. This file says **when to capture that**, **where it belongs**, and
 proof it needs before it ships**. The seat runbook is [`MIGRATIONS.md`](MIGRATIONS.md);
 what changed in each version is [`CHANGELOG.md`](CHANGELOG.md).
 
+## How a change gets in
+
+`main` is what a machine reads, so it only moves through a reviewed pull request. This
+applies to documentation as much as to code: a paragraph is still a change someone has
+to read.
+
+```text
+branch  →  commits  →  push the branch  →  pull request  →  review  →  merge
+```
+
+1. **Branch off `main`**, never commit on it. Name the branch for the change, not for
+   the person: `fix/publish-filedialog`, `feat/sheet-crop`, `docs/contribution-flow`.
+2. **Commit small and say why** in the message; the diff already says what.
+3. **Push the branch** and open the pull request with `gh pr create`. The body carries
+   what the change does, the live evidence from §4 (numbers, artifact, seat state), and
+   what it does not change.
+4. **The owner reviews and merges.** An agent does not merge its own pull request, does
+   not force-push `main`, and does not re-push straight to `main` because the PR is
+   taking a while. If CI fails, fix it on the branch.
+
+A direct push to `main` is a mistake, not a shortcut: it cannot be reviewed, and a
+machine that pulled it cannot tell a reviewed change from an unreviewed one.
+
 ## 1. The two triggers
 
 **A. Noticed in use — the agent asks.** One of these fired:
@@ -77,7 +100,8 @@ An entry with no evidence is a wish. Do not write one from memory of what a tool
 5. Add the `CHANGELOG.md` entry under *Unreleased*, naming the commit.
 6. Add a `MIGRATIONS.md` entry if the seat now behaves differently (a sysvar, a dialog,
    leftover drawings) or an existing profile would break.
-7. Open a branch and a pull request. `main` moves only when the owner says so.
+7. Commit on a branch and open a pull request (see *How a change gets in*); the PR body
+   carries the evidence, and the owner merges. Never commit on `main`.
 8. Write the outcome back into the candidate's `decision` line.
 
 `python -m pytest tests -q` must pass before the PR, and the live evidence must be in
@@ -103,8 +127,9 @@ the PR body, not only in the chat.
 - claim a capability works from a tool's `ok` — check the artifact on disk;
 - change the profile schema without a `MIGRATIONS.md` note: a profile written for the
   previous version must keep working;
-- push to `main`, comment on an issue or open a PR on the owner's behalf without being
-  told to.
+- commit on `main` without a branch and a pull request (see *How a change gets in*);
+- merge a pull request, force-push `main`, or open a PR on the owner's behalf without
+  being told to.
 
 ## 7. Reviewing a contribution
 

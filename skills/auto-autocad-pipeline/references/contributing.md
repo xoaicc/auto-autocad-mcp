@@ -51,11 +51,19 @@ No evidence, no entry: quote the call and the file, not what a tool "should" do.
 A test against `tests/fakes.py` that fails without the change; a live run on a **copy**
 of a real drawing with numbers (pages, bytes, entity counts, seat state); a
 `CHANGELOG.md` line under *Unreleased*; a `MIGRATIONS.md` line if the seat or an old
-profile is affected; a branch and a PR — `main` moves only when the owner says so.
+profile is affected.
+
+## How it lands
+
+`main` is what a machine reads, so it moves only through a reviewed pull request —
+documentation included. Branch off `main` (`fix/...`, `feat/...`, `docs/...`), commit
+there, push the branch, open the PR with `gh pr create` and put the live evidence in its
+body. The owner reviews and merges. An agent never commits on `main`, never merges its
+own pull request, never force-pushes.
 
 ## Never
 
 Add a dialog to `KNOWN_DIALOGS` to get past it; close several drawings in the server's
 COM session; save a drawing a scan opened; claim success from a tool's `ok`; change the
-profile schema without a migration note; push, comment or open a PR on the owner's
-behalf without being told to.
+profile schema without a migration note; commit on `main`; merge your own PR, force-push,
+or open a PR on the owner's behalf without being told to.

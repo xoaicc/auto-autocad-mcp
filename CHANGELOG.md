@@ -14,6 +14,10 @@ teaches the pipeline something new is in [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ### Added
 
+- `CONTRIBUTING.md` opens with *How a change gets in*: branch off `main`, commit, push
+  the branch, open the pull request, the owner reviews and merges. It applies to
+  documentation too, and an agent never merges its own pull request or force-pushes
+  `main`.
 - `CONTRIBUTING.md`: the capture-and-promote loop for an agent driving the pipeline.
   Two triggers — the agent notices a repeat and asks, or the user says to keep
   something — and a ladder deciding where the capture belongs: a project value is a
